@@ -1,0 +1,27 @@
+{% extends 'registration/auth_base.html' %}
+
+{% block title %}Entrar - MECAJATO{% endblock %}
+
+{% block content %}
+<h4 class="auth-titulo">Entrar</h4>
+
+{% if form.non_field_errors %}
+<div class="alert alert-danger">
+    {% for erro in form.non_field_errors %}
+    <p class="mb-0">{{ erro }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    <p>Usuário</p>
+    <input type="text" name="username" class="form-control" required autofocus>
+    <p>Senha</p>
+    <input type="password" name="password" class="form-control" required>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary btn-block mt-3">Entrar</button>
+</form>
+
+<p class="auth-link"><a href="{% url 'admin_password_reset' %}">Esqueci minha senha</a></p>
+{% endblock %}

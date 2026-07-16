@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block 'head' %}
+    <link rel="stylesheet" href="{% static 'clientes/css/clientes.css' %}">
+{% endblock %}
+
+{% block 'dashboard' %}
+    <div class="container">
+        {% if agendamento %}
+        <div class="alert alert-info">
+            Abrindo serviço a partir do agendamento de <strong>{{ agendamento.cliente }}</strong> em {{ agendamento.data_hora }}.
+        </div>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {% if agendamento %}
+            <input type="hidden" name="agendamento_id" value="{{ agendamento.id }}">
+            {% endif %}
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for erro in form.non_field_errors %}
+                <p class="mb-0">{{ erro }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% for field in form %}
+                <p>{{ field.label }}:</p>
+                {{ field }}
+                {% for erro in field.errors %}
+                <div class="text-danger">{{ erro }}</div>
+                {% endfor %}
+                <br>
+            {% endfor %}
+            <br>
+            <input type="submit" value="Cadastrar" class="btn-principal">
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('id_cliente').addEventListener('change', function () {
+            id_cliente = this.value
+            select_carro = document.getElementById('id_carro')
+            select_carro.innerHTML = ''
+
+            if (!id_cliente) {
+                return
+            }
+
+            fetch('{% url "carros_do_cliente" %}?id_cliente=' + id_cliente)
+                .then(function (response) {
+                    return response.json()
+                })
+                .then(function (data) {
+                    data.carros.forEach(function (carro) {
+                        opcao = document.createElement('option')
+                        opcao.value = carro.id
+                        opcao.textContent = carro.label
+                        select_carro.appendChild(opcao)
+                    })
+                })
+        })
+    </script>
+{% endblock %}

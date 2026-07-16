@@ -1,0 +1,129 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{% static 'general/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'general/css/general.css' %}">
+    <link href='https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css' rel='stylesheet'>
+    {% block 'head' %}{% endblock %}
+
+    <title>{% block 'title' %}{% endblock %}</title>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="logo-details">
+            <i class='bx bx-wrench icon'></i>
+            <div class="logo_name">MECAJATO</div>
+            <i class='bx bx-menu' id="btn"></i>
+        </div>
+        <ul class="nav-list">
+            <li>
+                <form action="{% url 'buscar_placa' %}" method="get" class="busca-lateral" onsubmit="return this.placa.value.trim() !== ''">
+                    <button type="submit" class="busca-lateral-botao"><i class='bx bx-search'></i></button>
+                    <input type="text" name="placa" placeholder="Buscar por placa...">
+                </form>
+            </li>
+            <li>
+                <a href="{% url 'pagina_inicial' %}">
+                    <i class='bx bx-grid-alt'></i>
+                    <span class="links_name">Página inicial</span>
+                </a>
+                <span class="tooltip">Página inicial</span>
+            </li>
+            <li>
+                <a href="{% url 'clientes' %}">
+                    <i class='bx bx-user'></i>
+                    <span class="links_name">Clientes</span>
+                </a>
+                <span class="tooltip">Clientes</span>
+            </li>
+            <li>
+                <a href="{% url 'listar_servico' %}">
+                    <i class='bx bx-car'></i>
+                    <span class="links_name">Serviços</span>
+                </a>
+                <span class="tooltip">Serviços</span>
+            </li>
+            <li>
+                <a href="{% url 'agenda' %}">
+                    <i class='bx bx-calendar'>
+                        {% if agendamentos_hoje_count %}
+                        <span class="badge-notificacao">{{ agendamentos_hoje_count }}</span>
+                        {% endif %}
+                    </i>
+                    <span class="links_name">Agenda</span>
+                </a>
+                <span class="tooltip">Agenda{% if agendamentos_hoje_count %} — {{ agendamentos_hoje_count }} hoje{% endif %}</span>
+            </li>
+            <li>
+                <a href="{% url 'historico' %}">
+                    <i class='bx bx-history'></i>
+                    <span class="links_name">Histórico por carro</span>
+                </a>
+                <span class="tooltip">Histórico por carro</span>
+            </li>
+            {% if perms.servicos.pode_ver_relatorio %}
+            <li>
+                <a href="{% url 'relatorio' %}">
+                    <i class='bx bx-bar-chart-alt-2'></i>
+                    <span class="links_name">Relatório</span>
+                </a>
+                <span class="tooltip">Relatório</span>
+            </li>
+            {% endif %}
+            <li>
+                <a href="#" onclick="document.getElementById('logout-form').submit(); return false;">
+                    <i class='bx bx-log-out'></i>
+                    <span class="links_name">Sair ({{ user.get_username }})</span>
+                </a>
+                <span class="tooltip">Sair</span>
+            </li>
+        </ul>
+    </div>
+
+    <form id="logout-form" action="{% url 'logout' %}" method="post" style="display: none;">
+        {% csrf_token %}
+    </form>
+
+    <section class="home-section">
+        {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block 'dashboard'%}
+        {% endblock %}
+
+    </section>
+
+    {% block 'body' %}
+    {% endblock %}
+    <script src="{% static 'general/js/base.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        setTimeout(function () {
+            document.querySelectorAll('.alert-dismissible').forEach(function (alerta) {
+                $(alerta).alert('close')
+            })
+        }, 5000)
+    </script>
+</body>
+
+</html>

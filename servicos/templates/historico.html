@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block 'head' %}
+    <link rel="stylesheet" href="{% static 'clientes/css/clientes.css' %}">
+    <link rel="stylesheet" href="{% static 'servicos/css/historico.css' %}">
+{% endblock %}
+
+{% block 'dashboard' %}
+    <div class="container">
+        <form method="get" class="row">
+            <div class="col-md">
+                <select name="cliente" class="form-control" onchange="this.form.submit()">
+                    <option value="" {% if not cliente_selecionado %}selected{% endif %} disabled>Selecione um cliente</option>
+                    {% for cliente in clientes %}
+                    <option value="{{ cliente.id }}" {% if cliente_selecionado.id == cliente.id %}selected{% endif %}>
+                        {{ cliente.nome }} {{ cliente.sobrenome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if cliente_selecionado %}
+            <div class="col-md">
+                <select name="carro" class="form-control" onchange="this.form.submit()">
+                    <option value="">Todos os carros</option>
+                    {% for carro in carros_cliente %}
+                    <option value="{{ carro.id }}" {% if carro_selecionado.id == carro.id %}selected{% endif %}>
+                        {{ carro.carro }} - {{ carro.placa }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+        </form>
+
+        <br>
+
+        {% if cliente_selecionado %}
+            {% for servico in servicos %}
+                <div class="historico-item">
+                    <h4>{{ servico.titulo }}</h4>
+                    <p>
+                        {% if servico.carro %}Carro: {{ servico.carro.carro }} ({{ servico.carro.placa }}) &middot; {% endif %}
+                        Entregue em {{ servico.data_entrega }}
+                        &middot; Total: R$ {{ servico.preco_total }}
+                        &middot; Funcionários:
+                        {% if servico.funcionarios.all %}
+                            {% for funcionario in servico.funcionarios.all %}{{ funcionario.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                        {% else %}
+                            não informado
+                        {% endif %}
+                    </p>
+
+                    {% if servico.fotos.all %}
+                    <div class="historico-fotos">
+                        {% for foto in servico.fotos.all %}
+                        <img src="{{ foto.imagem.url }}" alt="Foto de {{ servico.titulo }}">
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>Esse cliente ainda não tem nenhum serviço finalizado.</p>
+            {% endfor %}
+        {% endif %}
+    </div>
+{% endblock %}

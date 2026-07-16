@@ -1,0 +1,21 @@
+.historico-item {
+    background-color: var(--main-color);
+    border: 1px solid var(--border-color);
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    margin-bottom: 15px;
+}
+
+.historico-fotos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.historico-fotos img {
+    height: 120px;
+    border-radius: 4px;
+    object-fit: cover;
+}

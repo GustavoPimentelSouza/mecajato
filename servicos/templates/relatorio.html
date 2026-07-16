@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block 'head' %}
+    <link rel="stylesheet" href="{% static 'clientes/css/clientes.css' %}">
+    <link rel="stylesheet" href="{% static 'servicos/css/pagina_inicial.css' %}">
+{% endblock %}
+
+{% block 'dashboard' %}
+    <div class="container">
+        <form method="get" class="row">
+            <div class="col-md">
+                <p>De:</p>
+                <input type="date" name="data_inicio" class="form-control" value="{{ data_inicio }}">
+            </div>
+            <div class="col-md">
+                <p>Até:</p>
+                <input type="date" name="data_fim" class="form-control" value="{{ data_fim }}">
+            </div>
+            <div class="col-md" style="display:flex; align-items:flex-end;">
+                <button type="submit" class="btn btn-primary">Filtrar</button>
+            </div>
+        </form>
+
+        <br>
+
+        <div class="row">
+            <div class="col-md">
+                <div class="stat-card">
+                    <p class="stat-numero">R$ {{ faturamento_total|floatformat:2 }}</p>
+                    <p>Faturado no período (serviços finalizados)</p>
+                </div>
+            </div>
+        </div>
+
+        <br>
+
+        <div class="row">
+            <div class="col-md">
+                <h4>Serviços por status</h4>
+                <table class="table table-striped">
+                    <thead>
+                        <tr><th>Status</th><th>Quantidade</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in contagem_status %}
+                        <tr>
+                            <td>
+                                {% if item.status == 'F' %}Finalizado
+                                {% elif item.status == 'C' %}Cancelado
+                                {% else %}Em andamento{% endif %}
+                            </td>
+                            <td>{{ item.total }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2">Nenhum serviço no período.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="col-md">
+                <h4>Categorias mais realizadas</h4>
+                <table class="table table-striped">
+                    <thead>
+                        <tr><th>Categoria</th><th>Quantidade</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for titulo, quantidade in contagem_categorias %}
+                        <tr><td>{{ titulo }}</td><td>{{ quantidade }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="2">Nenhuma categoria no período.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+{% endblock %}

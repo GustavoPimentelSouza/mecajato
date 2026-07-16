@@ -1,0 +1,19 @@
+:root {
+
+    /* Barra lateral: navy/grafite escuro e neutro */
+    --sidebar-color: #1a2332;
+    --sidebar-hover: #262f42;
+
+    /* Conteúdo: claro, como o padrão de SaaS de gestão de oficina (Shopmonkey, Tekmetric) */
+    --dark-color: #f4f6f9;
+    --main-color: #ffffff;
+    --border-color: #dfe3e8;
+    --text-color: #1f2937;
+    --text-muted: #6b7280;
+
+    /* Marca: azul, usado com moderação */
+    --light-color: #2563eb;
+    --contrast-color: #0d9488;
+    --differential-color: #2563eb;
+
+}

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block 'head' %}
+    <link rel="stylesheet" href="{% static 'clientes/css/clientes.css' %}">
+    <link rel="stylesheet" href="{% static 'servicos/css/listar_servico.css' %}">
+{% endblock %}
+
+{% block 'dashboard' %}
+    <div class="container">
+        <h3>Agendamentos</h3>
+        <button type="button" class="btn btn-success" data-toggle="modal" data-target="#modal-agendamento">+ Novo agendamento</button>
+        <br>
+        <br>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                <th scope="col">Data/hora</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Carro</th>
+                <th scope="col">Observações</th>
+                <th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for agendamento in agendamentos %}
+                    <tr>
+                        <td>{{ agendamento.data_hora }}</td>
+                        <td>{{ agendamento.cliente }}</td>
+                        <td>{{ agendamento.carro|default:"não informado" }}</td>
+                        <td>{{ agendamento.observacoes }}</td>
+                        <td>
+                            <a href="{% url 'novo_servico' %}?agendamento_id={{ agendamento.id }}" class="btn btn-success btn-sm">Abrir serviço</a>
+                            <form action="{% url 'excluir_agendamento' agendamento.id %}" method="post" style="display:inline" onsubmit="return confirm('Remover esse agendamento?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Remover</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">Nenhum agendamento futuro.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p class="text-muted">
+            Pra ver entregas em andamento e prazos, confira a aba <a href="{% url 'listar_servico' %}">Serviços</a>.
+        </p>
+    </div>
+{% endblock %}
+
+{% block 'body' %}
+    <div class="modal fade" id="modal-agendamento" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h5 class="modal-title">Novo agendamento</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for erro in form.non_field_errors %}
+                            <p class="mb-0">{{ erro }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        {% for field in form %}
+                            <p>{{ field.label }}:</p>
+                            {{ field }}
+                            {% for erro in field.errors %}
+                            <div class="text-danger">{{ erro }}</div>
+                            {% endfor %}
+                            <br>
+                        {% endfor %}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+                        <button type="submit" class="btn btn-primary">Agendar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('id_cliente').addEventListener('change', function () {
+            id_cliente = this.value
+            select_carro = document.getElementById('id_carro')
+            select_carro.innerHTML = ''
+
+            if (!id_cliente) {
+                return
+            }
+
+            fetch('{% url "carros_do_cliente" %}?id_cliente=' + id_cliente)
+                .then(function (response) {
+                    return response.json()
+                })
+                .then(function (data) {
+                    data.carros.forEach(function (carro) {
+                        opcao = document.createElement('option')
+                        opcao.value = carro.id
+                        opcao.textContent = carro.label
+                        select_carro.appendChild(opcao)
+                    })
+                })
+        })
+
+        {% if form.errors %}
+        $('#modal-agendamento').modal('show')
+        {% endif %}
+    </script>
+{% endblock %}

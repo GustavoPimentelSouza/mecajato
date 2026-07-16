@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block 'head' %}
+<link rel="stylesheet" href="{% static 'clientes/css/clientes.css' %}">
+{% endblock %}
+
+{% block 'dashboard' %}
+<div class="container">
+    <ul class="nav nav-tabs" id="abas-clientes">
+        <li class="nav-item">
+            <a class="nav-link active" href="#" data-tipo="1" onclick="exibir_form('1'); return false;">Adicionar cliente</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#" data-tipo="2" onclick="exibir_form('2'); return false;">Atualizar cliente</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#" data-tipo="3" onclick="exibir_form('3'); return false;">Listar clientes</a>
+        </li>
+    </ul>
+    <br>
+    <div id="adicionar-cliente" class="adicionar-cliente">
+        <form action="{% url 'clientes' %}" method="post">
+            {% csrf_token %}
+            <div class="row">
+            <div class="col-md">
+                <p>Nome:</p>
+                <input type="text" class="form-control" placeholder="Primeiro nome" name="nome" value="{{ nome }}">
+            </div>
+            <div class="col-md">
+                <p>Sobrenome:</p>
+                <input type="text" class="form-control" placeholder="Sobrenome" name="sobrenome" value="{{ sobrenome }}">
+            </div>
+    </div>
+    <br>
+    <p>E-mail:</p>
+    <input type="email" class="form-control" placeholder="nome@email.com" name="email" value="{{ email }}">
+    <br>
+    <p>CPF:</p>
+    <input type="text" class="form-control" placeholder="Somente números (11 dígitos)" name="cpf" value="{{ cpf }}" maxlength="11" inputmode="numeric" oninput="limitar_cpf(this)">
+    <hr style="background-color:gray;">
+    <div class="add-carros">
+        <h3>Carros</h3>
+        <span class="btn-add-carros" onclick="add_carro()">+ Adicionar um carro</span>
+
+        <div id="form-carro">
+            {% for carro, placa, ano in carros%}
+            <div class="row">
+                <div class="col-md">
+                 <input type='text' placeholder='carro' class='form-control' name='carro' value="{{ carro }}"/>
+                </div>    
+                
+                <div class="col-md">
+                 <input type='text' placeholder='Placa' class='form-control' name='placa' value="{{ placa }}">
+                </div>
+
+                <div class="col-md">
+                 <input type='number' placeholder='Ano' class='form-control' name='ano' value="{{ ano }}" min="1900" max="2100">
+                </div>
+        </div>
+            {% endfor %}
+        </div>
+
+    <br>
+    <input type="submit" value="Cadastrar" class="btn-principal">
+
+    </form>
+
+</div>
+    </div>
+    <div id="att_cliente">
+        <p></p>
+        <select id="cliente-select" onchange="dados_cliente()" class="form-control">
+            <option value="" selected disabled>Selecione um cliente</option>
+            {% for cliente in clientes %}
+            <option value="{{cliente.id}}">{{cliente.nome}} {{cliente.sobrenome}}</option>
+            {% endfor %}
+        </select>
+        <br>
+        <hr>
+
+        <div id="form_att-cliente">
+            <p>Nome</p>
+            <input id="nome" type="text" class='form-control'>
+            <p>Sobrenome</p>
+            <input id="sobrenome" type="text" class='form-control'>
+            <p>E-mail</p>
+            <input id="email" type="text" class='form-control'>
+            <p>CPF</p>
+            <input id="cpf" type="text" class='form-control' maxlength="11" inputmode="numeric" oninput="limitar_cpf(this)">
+            <hr style="background-color:gray;">
+            <h3>Carros</h3>
+            <span class="btn-add-carros" onclick="add_carro_att()">+ Adicionar um carro</span>
+            <div id="carros-att-cliente"></div>
+            <br>
+            <button type="button" class="btn-principal" onclick="salvar_cliente()">Salvar alterações</button>
+            {% if perms.clientes.delete_cliente %}
+            <button type="button" class="btn-excluir-cliente" onclick="excluir_cliente()">Excluir cliente</button>
+            {% endif %}
+        </div>
+    </div>
+    <div id="listar-clientes">
+        <form method="get">
+            <input type="text" name="busca" class="form-control" placeholder="Buscar por nome, sobrenome ou CPF" value="{{ busca }}">
+        </form>
+        <br>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Sobrenome</th>
+                    <th scope="col">E-mail</th>
+                    <th scope="col">CPF</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in clientes_busca %}
+                <tr>
+                    <td>{{ cliente.nome }}</td>
+                    <td>{{ cliente.sobrenome }}</td>
+                    <td>{{ cliente.email }}</td>
+                    <td>{{ cliente.cpf }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">Nenhum cliente encontrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if clientes_busca.has_other_pages %}
+        <nav>
+            <ul class="pagination">
+                {% if clientes_busca.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?pagina={{ clientes_busca.previous_page_number }}&busca={{ busca }}&aba=3">Anterior</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Página {{ clientes_busca.number }} de {{ clientes_busca.paginator.num_pages }}</span>
+                </li>
+                {% if clientes_busca.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?pagina={{ clientes_busca.next_page_number }}&busca={{ busca }}&aba=3">Próxima</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+<script>const podeExcluirCarro = {{ perms.clientes.delete_carro|yesno:"true,false" }}</script>
+<script src="{% static 'clientes/js/clientes.js' %}"></script>
+{% if busca %}
+<script>exibir_form('3')</script>
+{% elif aba %}
+<script>exibir_form('{{ aba }}')</script>
+{% endif %}
+{% endblock %}

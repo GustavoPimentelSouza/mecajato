@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block 'head' %}
+    <link rel="stylesheet" href="{% static 'clientes/css/clientes.css' %}">
+    <link rel="stylesheet" href="{% static 'servicos/css/listar_servico.css' %}">
+{% endblock %}
+
+
+{% block 'dashboard' %}
+    <div class="container">
+        <a href="{% url 'novo_servico' %}" class="btn btn-success">+ Novo Serviço</a>
+        <br>
+        <br>
+        <form method="get" class="row">
+            <div class="col-md">
+                <input type="text" name="busca" class="form-control" placeholder="Buscar por título ou cliente" value="{{ busca }}">
+            </div>
+            <div class="col-md">
+                <select name="status" class="form-control">
+                    <option value="">Todos os status</option>
+                    {% for valor, rotulo in status_choices %}
+                    <option value="{{ valor }}" {% if status == valor %}selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md">
+                <button type="submit" class="btn btn-primary">Filtrar</button>
+            </div>
+        </form>
+        <br>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                <th scope="col">Identificador</th>
+                <th scope="col">Título</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Status</th>
+                <th scope="col">Entrega</th>
+                <th scope="col">Preço total</th>
+                <th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for servico in servicos %}
+                    <tr>
+                        <th><a href="{% url 'servico' servico.identificador %}">{{ servico.identificador }}</a></th>
+                        <td>{{ servico.titulo }}</td>
+                        <td>{{ servico.cliente }}</td>
+                        <td>
+                            {% if servico.status == 'F' %}
+                                <span class="badge badge-success">Finalizado</span>
+                            {% elif servico.status == 'C' %}
+                                <span class="badge badge-danger">Cancelado</span>
+                            {% else %}
+                                <span class="badge badge-info">Em manutenção</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if servico.data_entrega %}
+                                {{ servico.data_entrega }}
+                                {% if servico.status == 'EA' %}
+                                    {% if servico.data_entrega < hoje %}
+                                        <span class="badge badge-danger">Atrasado</span>
+                                    {% else %}
+                                        <span class="badge badge-info">No prazo</span>
+                                    {% endif %}
+                                {% endif %}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>R$ {{ servico.preco_total|floatformat:1 }}</td>
+                        <td>
+                            {% if servico.status == 'EA' %}
+                            <form action="{% url 'finalizar_servico' servico.identificador %}" method="post" onsubmit="return confirm('Marcar esse serviço como finalizado?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">Concluir</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7">Nenhum serviço encontrado.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if servicos.has_other_pages %}
+        <nav>
+            <ul class="pagination">
+                {% if servicos.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?pagina={{ servicos.previous_page_number }}&busca={{ busca }}&status={{ status }}">Anterior</a>
+                </li>
+                {% endif %}
+                <li class="page-item disabled">
+                    <span class="page-link">Página {{ servicos.number }} de {{ servicos.paginator.num_pages }}</span>
+                </li>
+                {% if servicos.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?pagina={{ servicos.next_page_number }}&busca={{ busca }}&status={{ status }}">Próxima</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+{% endblock %}

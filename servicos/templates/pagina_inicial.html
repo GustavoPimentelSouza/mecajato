@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block 'head' %}
+    <link rel="stylesheet" href="{% static 'servicos/css/pagina_inicial.css' %}">
+{% endblock %}
+
+{% block 'dashboard' %}
+    <div class="container">
+        {% if agendamentos_hoje %}
+        <div class="alert alert-warning">
+            <i class='bx bx-calendar-check'></i>
+            <strong>{{ agendamentos_hoje|length }} agendamento{{ agendamentos_hoje|pluralize }} pra hoje:</strong>
+            {% for agendamento in agendamentos_hoje %}
+                {{ agendamento.data_hora|time:"H:i" }} — {{ agendamento.cliente }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+            <a href="{% url 'agenda' %}">ver na agenda</a>
+        </div>
+        {% endif %}
+        <div class="row">
+            <div class="col-md">
+                <div class="stat-card">
+                    <p class="stat-numero">{{ total_clientes }}</p>
+                    <p>Clientes cadastrados</p>
+                </div>
+            </div>
+            <div class="col-md">
+                <div class="stat-card">
+                    <p class="stat-numero">{{ servicos_em_andamento }}</p>
+                    <p>Serviços em andamento</p>
+                </div>
+            </div>
+            <div class="col-md">
+                <div class="stat-card">
+                    <p class="stat-numero">{{ servicos_finalizados }}</p>
+                    <p>Serviços finalizados</p>
+                </div>
+            </div>
+        </div>
+        <br>
+        <div class="row">
+            <div class="col-md">
+                <div class="stat-card">
+                    <p class="stat-numero">{{ clientes_novos_semana }}</p>
+                    <p>Clientes novos essa semana</p>
+                </div>
+            </div>
+            <div class="col-md">
+                <div class="stat-card">
+                    <p class="stat-numero">R$ {{ faturamento_semana|floatformat:2 }}</p>
+                    <p>Faturamento essa semana — <a href="{% url 'relatorio' %}">ver relatório completo</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

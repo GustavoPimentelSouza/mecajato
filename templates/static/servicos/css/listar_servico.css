@@ -1,0 +1,17 @@
+.distanciamento {
+    padding-left: 100px;
+    padding-right: 100px;
+}
+
+.servico-fotos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.servico-fotos img {
+    height: 150px;
+    border-radius: 4px;
+    object-fit: cover;
+}

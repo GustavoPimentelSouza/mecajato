@@ -1,0 +1,80 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{% static 'general/css/general.css' %}">
+    <link rel="stylesheet" href="{% static 'servicos/css/acompanhar.css' %}">
+    <title>Acompanhar serviço - MECAJATO</title>
+</head>
+
+<body>
+    <div class="acompanhar-topo">MECAJATO</div>
+
+    <div class="container acompanhar-container">
+        <div class="acompanhar-card">
+            <h3>{{ servico.titulo }}</h3>
+            <p class="text-muted">
+                Cliente: {{ servico.cliente.nome }} {{ servico.cliente.sobrenome }}
+                {% if servico.carro %}&middot; Carro: {{ servico.carro.carro }} ({{ servico.carro.placa }}){% endif %}
+            </p>
+
+            <p>
+                {% if servico.status == 'F' %}
+                    <span class="badge badge-success">Finalizado</span>
+                {% elif servico.status == 'C' %}
+                    <span class="badge badge-danger">Cancelado</span>
+                {% else %}
+                    <span class="badge badge-info">Em manutenção</span>
+                {% endif %}
+            </p>
+
+            <hr>
+
+            <p><strong>Data de início:</strong> {{ servico.data_inicio|default:"não informado" }}</p>
+            <p><strong>Previsão de entrega:</strong> {{ servico.data_entrega|default:"não informado" }}</p>
+
+            {% if servico.categoria_manutencao.all %}
+            <p><strong>Manutenções:</strong></p>
+            <ul>
+                {% for categoria in servico.categoria_manutencao.all %}
+                <li>{{ categoria.get_titulo_display }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if servico.tipo_lavagem %}
+            <p><strong>Lavagem:</strong></p>
+            <ul>
+                <li>{{ servico.tipo_lavagem.get_titulo_display }} (R$ {{ servico.tipo_lavagem.preco }})</li>
+            </ul>
+            {% endif %}
+
+            {% if servico.servicos_adicionais.all %}
+            <p><strong>Itens adicionais:</strong></p>
+            <ul>
+                {% for adicional in servico.servicos_adicionais.all %}
+                <li>{{ adicional.titulo }} (R$ {{ adicional.preco }})</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            <hr>
+            <p><strong>Total: R$ {{ servico.preco_total|floatformat:2 }}</strong></p>
+
+            {% if servico.fotos.all %}
+            <p><strong>Fotos:</strong></p>
+            <div class="acompanhar-fotos">
+                {% for foto in servico.fotos.all %}
+                <img src="{{ foto.imagem.url }}" alt="Foto de {{ servico.titulo }}">
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

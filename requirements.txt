@@ -1,0 +1,4 @@
+Django==5.2.16
+fpdf2==2.8.7
+Pillow==12.3.0
+python-dotenv==1.2.2

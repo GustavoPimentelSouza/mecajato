@@ -1,0 +1,39 @@
+body {
+    background-color: var(--dark-color);
+    color: var(--text-color);
+}
+
+.acompanhar-topo {
+    background-color: var(--sidebar-color);
+    padding: 20px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #fff;
+}
+
+.acompanhar-container {
+    max-width: 600px;
+    margin-top: 30px;
+}
+
+.acompanhar-card {
+    background-color: var(--main-color);
+    border: 1px solid var(--border-color);
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.acompanhar-fotos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.acompanhar-fotos img {
+    height: 120px;
+    border-radius: 4px;
+    object-fit: cover;
+}
