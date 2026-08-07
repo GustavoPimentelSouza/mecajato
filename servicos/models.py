@@ -1,26 +1,29 @@
+from django.conf import settings
+from django.core.mail import send_mail
 from django.db import models
 from django.core.validators import MinValueValidator
+from django.urls import reverse
 from django.utils import timezone
-from .choices import ChoicesCategoriaManutencao, ChoicesStatusServico, ChoicesTipoLavagem, ChoicesCargoFuncionario
+from .choices import ChoicesStatusServico
 from clientes.models import Cliente, Carro
 from datetime import datetime
 from decimal import Decimal
 from secrets import token_hex, token_urlsafe
 
 class CategoriaManutencao(models.Model):
-      titulo = models.CharField(max_length=30, choices=ChoicesCategoriaManutencao.choices)
+      titulo = models.CharField(max_length=100, unique=True)
       preco = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal('0'))])
 
       def __str__(self) -> str:
           return self.titulo
 
 class TipoLavagem(models.Model):
-      titulo = models.CharField(max_length=30, choices=ChoicesTipoLavagem.choices)
+      titulo = models.CharField(max_length=100, unique=True)
       descricao = models.CharField(max_length=255, blank=True)
       preco = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(Decimal('0'))])
 
       def __str__(self) -> str:
-          return self.get_titulo_display()
+          return self.titulo
 
 class ServicoAdicional(models.Model):
      titulo = models.CharField(max_length=30)
@@ -30,13 +33,19 @@ class ServicoAdicional(models.Model):
      def __str__(self) -> str:
           return self.titulo
 
+class Cargo(models.Model):
+      nome = models.CharField(max_length=50, unique=True)
+
+      def __str__(self) -> str:
+          return self.nome
+
 class Funcionario(models.Model):
       nome = models.CharField(max_length=50)
-      cargo = models.CharField(max_length=1, choices=ChoicesCargoFuncionario.choices)
+      cargo = models.ForeignKey(Cargo, on_delete=models.PROTECT, null=True)
       ativo = models.BooleanField(default=True)
 
       def __str__(self) -> str:
-          return f'{self.nome} ({self.get_cargo_display()})'
+          return f'{self.nome} ({self.cargo})'
 
 class Servico(models.Model):
       titulo = models.CharField (max_length=30)
@@ -54,6 +63,8 @@ class Servico(models.Model):
       protocolo = models.CharField(max_length=52, null=True, blank=True)
       identificador = models.CharField(max_length=24, null=True, blank=True)
       finalizado_em = models.DateTimeField(null=True, blank=True)
+      pago = models.BooleanField(default=False)
+      pago_em = models.DateTimeField(null=True, blank=True)
       servicos_adicionais = models.ManyToManyField(ServicoAdicional)
       funcionarios = models.ManyToManyField(Funcionario, blank=True, related_name='servicos_realizados')
 
@@ -88,6 +99,11 @@ class Servico(models.Model):
 
           return preco_total
 
+      def marcar_pago(self):
+          self.pago = True
+          self.pago_em = timezone.now()
+          self.save()
+
       def cancelar(self):
           if self.status != ChoicesStatusServico.EM_ANDAMENTO:
               return False, 'Esse serviço não pode mais ser cancelado.'
@@ -106,7 +122,26 @@ class Servico(models.Model):
           self.status = ChoicesStatusServico.FINALIZADO
           self.finalizado_em = timezone.now()
           self.save()
+          self._avisar_cliente_por_email()
           return True, None
+
+      def _avisar_cliente_por_email(self):
+          if not self.cliente or not self.cliente.email:
+              return
+
+          link = f'{settings.SITE_URL}{reverse("acompanhar", args=[self.identificador])}'
+          send_mail(
+              subject=f'Seu serviço "{self.titulo}" está pronto - MECAJATO',
+              message=(
+                  f'Olá {self.cliente.nome},\n\n'
+                  f'Seu serviço "{self.titulo}" foi finalizado.\n'
+                  f'Acompanhe os detalhes e o valor total aqui: {link}\n\n'
+                  f'MECAJATO'
+              ),
+              from_email=None,
+              recipient_list=[self.cliente.email],
+              fail_silently=True,
+          )
 
 class FotoServico(models.Model):
     servico = models.ForeignKey(Servico, on_delete=models.CASCADE, related_name='fotos')

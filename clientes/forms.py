@@ -5,7 +5,7 @@ from .models import Cliente, Carro
 class ClienteForm(ModelForm):
     class Meta:
         model = Cliente
-        fields = ['nome', 'sobrenome', 'email', 'cpf']
+        fields = ['nome', 'sobrenome', 'email', 'telefone', 'cpf']
         error_messages = {
             'cpf': {'unique': 'Já existe um cliente com esse CPF.'},
         }

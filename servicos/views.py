@@ -1,5 +1,5 @@
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
@@ -7,17 +7,26 @@ from django.contrib import messages
 from django.contrib.auth.decorators import permission_required, login_not_required
 from django.core.paginator import Paginator
 from django.db.models import Q, Count
+from django.utils import timezone
+from django.utils.dateparse import parse_date
+from django.http import FileResponse, Http404
 from .forms import FormServico, FormServicoAdicional, FormAgendamento, FormFotoServico
-from django.http import FileResponse
 from .models import Servico, Agendamento
 from .choices import ChoicesStatusServico
 from clientes.models import Cliente, Carro, registrar_log
 from fpdf import FPDF
 from io import BytesIO
 
+
+def buscar_ou_404(model, **kwargs):
+    try:
+        return get_object_or_404(model, **kwargs)
+    except (ValueError, TypeError):
+        raise Http404
+
 def novo_servico(request):
     agendamento_id = request.GET.get('agendamento_id') or request.POST.get('agendamento_id')
-    agendamento = get_object_or_404(Agendamento, id=agendamento_id) if agendamento_id else None
+    agendamento = buscar_ou_404(Agendamento, id=agendamento_id) if agendamento_id else None
 
     if request.method == "POST":
         form = FormServico(request.POST)
@@ -26,7 +35,7 @@ def novo_servico(request):
             if agendamento:
                 agendamento.delete()
             messages.success(request, 'Serviço criado com sucesso.')
-            return redirect('novo_servico')
+            return redirect('servico', identificador=servico.identificador)
     else:
         initial = {}
         if agendamento:
@@ -65,7 +74,47 @@ def listar_servico(request):
 
 def servico(request, identificador):
     servico = get_object_or_404(Servico, identificador=identificador)
-    return render(request, 'servico.html', {'servico': servico})
+
+    link_acompanhar = f'{request.scheme}://{request.get_host()}{reverse("acompanhar", args=[servico.identificador])}'
+    mensagem_whatsapp = ''
+    if servico.cliente:
+        mensagem_whatsapp = (
+            f'Olá {servico.cliente.nome}! Segue o link pra acompanhar seu serviço "{servico.titulo}": {link_acompanhar}'
+        )
+
+    return render(request, 'servico.html', {
+        'servico': servico,
+        'mensagem_whatsapp': mensagem_whatsapp,
+    })
+
+
+def editar_servico(request, identificador):
+    servico = get_object_or_404(Servico, identificador=identificador)
+
+    if servico.status != ChoicesStatusServico.EM_ANDAMENTO:
+        messages.error(request, 'Só é possível editar um serviço em andamento.')
+        return redirect('servico', identificador=identificador)
+
+    if request.method == "POST":
+        form = FormServico(request.POST, instance=servico)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Serviço atualizado com sucesso.')
+            return redirect('servico', identificador=identificador)
+    else:
+        form = FormServico(instance=servico)
+
+    return render(request, 'editar_servico.html', {'form': form, 'servico': servico})
+
+
+def marcar_pago(request, identificador):
+    servico = get_object_or_404(Servico, identificador=identificador)
+
+    if request.method == "POST":
+        servico.marcar_pago()
+        messages.success(request, 'Serviço marcado como pago.')
+
+    return redirect('servico', identificador=identificador)
 
 
 @login_not_required
@@ -94,13 +143,13 @@ def gerar_os(request, identificador):
     if categorias_manutencao:
         pdf.cell(35, 10, 'Manutenções:' , 1, 0, 'L', 1)
         for i, manutencao in enumerate(categorias_manutencao):
-            pdf.cell(0,10, f'- {manutencao.get_titulo_display()}', 1, 1, 'L', 1)
+            pdf.cell(0,10, f'- {manutencao.titulo}', 1, 1, 'L', 1)
             if not i == len(categorias_manutencao) - 1:
                 pdf.cell(35, 10, '',  0, 0)
 
     if servico.tipo_lavagem:
         pdf.cell(35, 10, 'Lavagem:', 1, 0, 'L', 1)
-        pdf.cell(0, 10, f'{servico.tipo_lavagem.get_titulo_display()} (R$ {servico.tipo_lavagem.preco})', 1, 1, 'L', 1)
+        pdf.cell(0, 10, f'{servico.tipo_lavagem.titulo} (R$ {servico.tipo_lavagem.preco})', 1, 1, 'L', 1)
 
     servicos_adicionais = servico.servicos_adicionais.all()
     if servicos_adicionais:
@@ -219,7 +268,7 @@ def agenda(request):
     else:
         form = FormAgendamento()
 
-    agendamentos = Agendamento.objects.filter(data_hora__gte=datetime.now())
+    agendamentos = Agendamento.objects.filter(data_hora__gte=timezone.now())
 
     return render(request, 'agenda.html', {
         'agendamentos': agendamentos,
@@ -246,7 +295,7 @@ def historico(request):
     carro_id = request.GET.get('carro')
 
     if cliente_id:
-        cliente_selecionado = get_object_or_404(Cliente, id=cliente_id, ativo=True)
+        cliente_selecionado = buscar_ou_404(Cliente, id=cliente_id, ativo=True)
         carros_cliente = Carro.objects.filter(cliente=cliente_selecionado, ativo=True)
 
         servicos = (
@@ -257,7 +306,7 @@ def historico(request):
         )
 
         if carro_id:
-            carro_selecionado = get_object_or_404(Carro, id=carro_id, cliente=cliente_selecionado, ativo=True)
+            carro_selecionado = buscar_ou_404(Carro, id=carro_id, cliente=cliente_selecionado, ativo=True)
             servicos = servicos.filter(carro=carro_selecionado)
 
     return render(request, 'historico.html', {
@@ -287,8 +336,8 @@ def relatorio(request):
     hoje = date.today()
     inicio_padrao = hoje.replace(day=1)
 
-    data_inicio = request.GET.get('data_inicio') or inicio_padrao.isoformat()
-    data_fim = request.GET.get('data_fim') or hoje.isoformat()
+    data_inicio = parse_date(request.GET.get('data_inicio') or '') or inicio_padrao
+    data_fim = parse_date(request.GET.get('data_fim') or '') or hoje
 
     finalizados = (
         Servico.objects
@@ -310,8 +359,7 @@ def relatorio(request):
         faturamento_total += total
 
         for categoria in servico.categoria_manutencao.all():
-            titulo = categoria.get_titulo_display()
-            contagem_categorias[titulo] = contagem_categorias.get(titulo, 0) + 1
+            contagem_categorias[categoria.titulo] = contagem_categorias.get(categoria.titulo, 0) + 1
 
     contagem_status = list(nao_finalizados_periodo.values('status').annotate(total=Count('id')))
     if finalizados.exists():

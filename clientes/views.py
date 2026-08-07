@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
-from django.http import JsonResponse
+from django.http import JsonResponse, Http404
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.contrib import messages
@@ -18,6 +18,13 @@ def normalizar_cpf(cpf):
 
 def normalizar_placa(placa):
     return re.sub(r'\s', '', placa or '').upper()
+
+
+def buscar_ou_404(model, **kwargs):
+    try:
+        return get_object_or_404(model, **kwargs)
+    except (ValueError, TypeError):
+        raise Http404
 
 
 def clientes(request):
@@ -68,6 +75,7 @@ def clientes(request):
                 'nome': dados.get('nome', ''),
                 'sobrenome': dados.get('sobrenome', ''),
                 'email': dados.get('email', ''),
+                'telefone': dados.get('telefone', ''),
                 'cpf': dados.get('cpf', ''),
                 'carros': list(zip(carros, placas, anos)),
             }
@@ -85,7 +93,7 @@ def clientes(request):
 def att_cliente(request):
     id_cliente = request.POST.get("id_cliente")
 
-    cliente = get_object_or_404(Cliente, id=id_cliente, ativo=True)
+    cliente = buscar_ou_404(Cliente, id=id_cliente, ativo=True)
     carros = Carro.objects.filter(cliente=cliente, ativo=True)
 
     cliente_json = json.loads(serializers.serialize('json', [cliente]))[0]
@@ -102,7 +110,7 @@ def carros_do_cliente(request):
 
 def editar_cliente(request):
     id_cliente = request.POST.get("id_cliente")
-    cliente = get_object_or_404(Cliente, id=id_cliente, ativo=True)
+    cliente = buscar_ou_404(Cliente, id=id_cliente, ativo=True)
 
     dados = request.POST.copy()
     dados['cpf'] = normalizar_cpf(dados.get('cpf'))
@@ -118,13 +126,13 @@ def editar_cliente(request):
 def salvar_carro(request):
     id_cliente = request.POST.get("id_cliente")
     carro_id = request.POST.get("carro_id")
-    cliente = get_object_or_404(Cliente, id=id_cliente, ativo=True)
+    cliente = buscar_ou_404(Cliente, id=id_cliente, ativo=True)
 
     dados = request.POST.copy()
     dados['placa'] = normalizar_placa(dados.get('placa'))
 
     if carro_id:
-        carro = get_object_or_404(Carro, id=carro_id, cliente=cliente)
+        carro = buscar_ou_404(Carro, id=carro_id, cliente=cliente)
         form = CarroForm(dados, instance=carro)
     else:
         form = CarroForm(dados)
@@ -144,7 +152,7 @@ def excluir_carro(request):
     id_cliente = request.POST.get("id_cliente")
     carro_id = request.POST.get("carro_id")
 
-    carro = get_object_or_404(Carro, id=carro_id, cliente_id=id_cliente)
+    carro = buscar_ou_404(Carro, id=carro_id, cliente_id=id_cliente)
     carro.ativo = False
     carro.save()
 
@@ -160,7 +168,7 @@ def excluir_carro(request):
 def excluir_cliente(request):
     id_cliente = request.POST.get("id_cliente")
 
-    cliente = get_object_or_404(Cliente, id=id_cliente, ativo=True)
+    cliente = buscar_ou_404(Cliente, id=id_cliente, ativo=True)
     cliente.ativo = False
     cliente.save()
     Carro.objects.filter(cliente=cliente).update(ativo=False)

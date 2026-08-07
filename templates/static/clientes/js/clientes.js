@@ -86,6 +86,9 @@ function dados_cliente() {
         email = document.getElementById('email')
         email.value = campos['email']
 
+        telefone = document.getElementById('telefone')
+        telefone.value = campos['telefone']
+
         render_carros(data['carros'])
     })
 }
@@ -182,6 +185,7 @@ function salvar_cliente() {
     data.append('nome', document.getElementById('nome').value)
     data.append('sobrenome', document.getElementById('sobrenome').value)
     data.append('email', document.getElementById('email').value)
+    data.append('telefone', document.getElementById('telefone').value)
     data.append('cpf', document.getElementById('cpf').value)
 
     fetch("/clientes/editar-cliente/", {

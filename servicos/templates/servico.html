@@ -13,6 +13,9 @@
         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
          Serviço adcional
         </button>
+        {% if servico.status == 'EA' %}
+        <a href="{% url 'editar_servico' servico.identificador %}" class="btn btn-secondary">Editar</a>
+        {% endif %}
         {% if servico.status == 'EA' and perms.servicos.can_cancel_servico %}
         <form action="{% url 'cancelar_servico' servico.identificador %}" method="POST" style="display:inline" onsubmit="return confirm('Tem certeza que deseja cancelar esse serviço?')">
             {% csrf_token %}
@@ -33,6 +36,31 @@
                 <button class="btn btn-secondary" type="button" onclick="copiar_link_acompanhar()">Copiar</button>
             </div>
         </div>
+
+        {% if servico.cliente.telefone_whatsapp %}
+        <a href="https://wa.me/{{ servico.cliente.telefone_whatsapp }}?text={{ mensagem_whatsapp|urlencode }}"
+            target="_blank" class="btn btn-success" style="margin-top: 8px;">
+            <i class='bx bxl-whatsapp'></i> Enviar por WhatsApp
+        </a>
+        {% endif %}
+
+        <hr style="background-color:gray;">
+        <h3>Pagamento</h3>
+        <p>
+            {% if servico.pago %}
+                <span class="badge badge-success">Pago</span> em {{ servico.pago_em|date:"d/m/Y H:i" }}
+            {% else %}
+                <span class="badge badge-danger">Pendente</span>
+            {% endif %}
+            &middot; Total: R$ {{ servico.preco_total|floatformat:2 }}
+        </p>
+
+        {% if not servico.pago %}
+        <form action="{% url 'marcar_pago' servico.identificador %}" method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Marcar como pago</button>
+        </form>
+        {% endif %}
 
         <hr style="background-color:gray;">
         <h3>Fotos</h3>

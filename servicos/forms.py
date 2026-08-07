@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.forms import ModelForm, CheckboxSelectMultiple, DateInput, DateTimeInput
 from django.utils import timezone
-from .models import Servico, CategoriaManutencao, Funcionario, ServicoAdicional, Agendamento, FotoServico
+from .models import Servico, Funcionario, ServicoAdicional, Agendamento, FotoServico
 from clientes.models import Carro, Cliente
 
 TAMANHO_MAXIMO_FOTO = 5 * 1024 * 1024
@@ -9,7 +9,7 @@ TAMANHO_MAXIMO_FOTO = 5 * 1024 * 1024
 class FormServico(ModelForm):
     class Meta:
         model = Servico
-        exclude = ['status', 'protocolo', 'identificador', 'servicos_adicionais', 'finalizado_em']
+        exclude = ['status', 'protocolo', 'identificador', 'servicos_adicionais', 'finalizado_em', 'pago', 'pago_em']
         widgets = {
             'categoria_manutencao': CheckboxSelectMultiple,
             'funcionarios': CheckboxSelectMultiple,
@@ -46,15 +46,6 @@ class FormServico(ModelForm):
             self.fields['carro'].queryset = Carro.objects.filter(cliente_id=cliente_id, ativo=True)
         else:
             self.fields['carro'].queryset = Carro.objects.none()
-
-
-        choices = list()
-        for i, j in self.fields['categoria_manutencao'].choices:
-            categoria = CategoriaManutencao.objects.get(titulo=j)
-            choices.append((i, categoria.get_titulo_display()))
-
-
-        self.fields['categoria_manutencao'].choices = choices
 
 class FormServicoAdicional(ModelForm):
     class Meta:

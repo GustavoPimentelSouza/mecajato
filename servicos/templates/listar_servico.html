@@ -38,6 +38,7 @@
                 <th scope="col">Status</th>
                 <th scope="col">Entrega</th>
                 <th scope="col">Preço total</th>
+                <th scope="col">Pagamento</th>
                 <th scope="col">Ações</th>
                 </tr>
             </thead>
@@ -72,6 +73,13 @@
                         </td>
                         <td>R$ {{ servico.preco_total|floatformat:1 }}</td>
                         <td>
+                            {% if servico.pago %}
+                                <span class="badge badge-success">Pago</span>
+                            {% else %}
+                                <span class="badge badge-danger">Pendente</span>
+                            {% endif %}
+                        </td>
+                        <td>
                             {% if servico.status == 'EA' %}
                             <form action="{% url 'finalizar_servico' servico.identificador %}" method="post" onsubmit="return confirm('Marcar esse serviço como finalizado?')">
                                 {% csrf_token %}
@@ -82,7 +90,7 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="7">Nenhum serviço encontrado.</td>
+                        <td colspan="8">Nenhum serviço encontrado.</td>
                     </tr>
                 {% endfor %}
             </tbody>

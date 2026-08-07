@@ -1,3 +1,4 @@
+import re
 from datetime import date
 
 from django.conf import settings
@@ -18,12 +19,21 @@ class Cliente(models.Model):
     nome = models.CharField(max_length=50)
     sobrenome = models.CharField(max_length=50)
     email = models.EmailField(max_length=254)
+    telefone = models.CharField(max_length=20, blank=True)
     cpf = models.CharField(max_length=11, unique=True)
     ativo = models.BooleanField(default=True)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:
         return self.nome
+
+    def telefone_whatsapp(self):
+        digitos = re.sub(r'\D', '', self.telefone or '')
+        if not digitos:
+            return ''
+        if not digitos.startswith('55'):
+            digitos = '55' + digitos
+        return digitos
 
 class Carro(models.Model):
     carro = models.CharField(max_length=50)

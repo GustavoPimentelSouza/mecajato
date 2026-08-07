@@ -36,6 +36,9 @@
     <p>E-mail:</p>
     <input type="email" class="form-control" placeholder="nome@email.com" name="email" value="{{ email }}">
     <br>
+    <p>Telefone (WhatsApp):</p>
+    <input type="text" class="form-control" placeholder="(00) 00000-0000" name="telefone" value="{{ telefone }}">
+    <br>
     <p>CPF:</p>
     <input type="text" class="form-control" placeholder="Somente números (11 dígitos)" name="cpf" value="{{ cpf }}" maxlength="11" inputmode="numeric" oninput="limitar_cpf(this)">
     <hr style="background-color:gray;">
@@ -86,6 +89,8 @@
             <input id="sobrenome" type="text" class='form-control'>
             <p>E-mail</p>
             <input id="email" type="text" class='form-control'>
+            <p>Telefone (WhatsApp)</p>
+            <input id="telefone" type="text" class='form-control'>
             <p>CPF</p>
             <input id="cpf" type="text" class='form-control' maxlength="11" inputmode="numeric" oninput="limitar_cpf(this)">
             <hr style="background-color:gray;">
@@ -110,6 +115,7 @@
                     <th scope="col">Nome</th>
                     <th scope="col">Sobrenome</th>
                     <th scope="col">E-mail</th>
+                    <th scope="col">Telefone</th>
                     <th scope="col">CPF</th>
                 </tr>
             </thead>
@@ -119,11 +125,12 @@
                     <td>{{ cliente.nome }}</td>
                     <td>{{ cliente.sobrenome }}</td>
                     <td>{{ cliente.email }}</td>
+                    <td>{{ cliente.telefone|default:"—" }}</td>
                     <td>{{ cliente.cpf }}</td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4">Nenhum cliente encontrado.</td>
+                    <td colspan="5">Nenhum cliente encontrado.</td>
                 </tr>
                 {% endfor %}
             </tbody>

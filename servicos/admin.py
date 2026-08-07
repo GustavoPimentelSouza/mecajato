@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Servico, CategoriaManutencao, TipoLavagem, ServicoAdicional, Funcionario, FotoServico, Agendamento
+from .models import Servico, CategoriaManutencao, TipoLavagem, ServicoAdicional, Cargo, Funcionario, FotoServico, Agendamento
 
 
 class FotoServicoInline(admin.TabularInline):
@@ -30,6 +30,7 @@ class FuncionarioAdmin(admin.ModelAdmin):
 
 admin.site.register(CategoriaManutencao)
 admin.site.register(TipoLavagem, TipoLavagemAdmin)
+admin.site.register(Cargo)
 admin.site.register(Funcionario, FuncionarioAdmin)
 admin.site.register(Servico, ServicoAdmin)
 admin.site.register(ServicoAdicional)

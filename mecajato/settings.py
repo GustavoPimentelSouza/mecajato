@@ -155,3 +155,6 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'mecajato@localhost')
+
+# Usado pra montar o link de acompanhamento nos e-mails automáticos (não tem request disponível ali).
+SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000')

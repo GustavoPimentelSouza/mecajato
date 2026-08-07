@@ -41,7 +41,7 @@
             <p><strong>Manutenções:</strong></p>
             <ul>
                 {% for categoria in servico.categoria_manutencao.all %}
-                <li>{{ categoria.get_titulo_display }}</li>
+                <li>{{ categoria.titulo }}</li>
                 {% endfor %}
             </ul>
             {% endif %}
@@ -49,7 +49,7 @@
             {% if servico.tipo_lavagem %}
             <p><strong>Lavagem:</strong></p>
             <ul>
-                <li>{{ servico.tipo_lavagem.get_titulo_display }} (R$ {{ servico.tipo_lavagem.preco }})</li>
+                <li>{{ servico.tipo_lavagem.titulo }} (R$ {{ servico.tipo_lavagem.preco }})</li>
             </ul>
             {% endif %}
 
@@ -64,6 +64,13 @@
 
             <hr>
             <p><strong>Total: R$ {{ servico.preco_total|floatformat:2 }}</strong></p>
+            <p>
+                {% if servico.pago %}
+                    <span class="badge badge-success">Pago</span>
+                {% else %}
+                    <span class="badge badge-danger">Pagamento pendente</span>
+                {% endif %}
+            </p>
 
             {% if servico.fotos.all %}
             <p><strong>Fotos:</strong></p>
